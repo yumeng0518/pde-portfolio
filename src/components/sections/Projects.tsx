@@ -40,7 +40,7 @@ export function ProjectsSection() {
           <div className="flex items-end justify-between">
             <div className="flex items-center gap-3">
               <span className="text-lg font-bold text-[var(--accent)]">•</span>
-              <h2 className="text-2xl font-bold tracking-[-0.02em]">作品案例</h2>
+              <h2 className="text-2xl font-bold tracking-[-0.02em]">PDE 作品案例</h2>
             </div>
             <HashLink
               href="#work"
