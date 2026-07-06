@@ -18,6 +18,7 @@ export const siteConfig = {
 
 export const navItems = [
   { label: "作品", href: "#work" },
+  { label: "AIGC", href: "#aigc" },
   { label: "流程", href: "#process" },
   { label: "服务", href: "#services" },
 ];

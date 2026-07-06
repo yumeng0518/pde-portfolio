@@ -4,6 +4,7 @@ import { AmbientBackground, GridOverlay } from "@/components/ui/ambient";
 import { HashScroll } from "@/components/ui/hash-scroll";
 import { HeroSection } from "@/components/sections/Hero";
 import { ProjectsSection } from "@/components/sections/Projects";
+import { AigcCreativeSection } from "@/components/sections/AigcCreative";
 import { ProcessSection } from "@/components/sections/Process";
 import { ParadigmSection } from "@/components/sections/Paradigm";
 import { ContactSection } from "@/components/sections/Contact";
@@ -18,6 +19,7 @@ export default function Home() {
       <main>
         <HeroSection />
         <ProjectsSection />
+        <AigcCreativeSection />
         <ProcessSection />
         <ParadigmSection />
       </main>
