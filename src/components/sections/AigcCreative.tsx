@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { aigcCreativeItems } from "@/content/aigc-creative";
+import { aigcCreativeItems, type AigcCreativeItem } from "@/content/aigc-creative";
 import { FadeIn } from "@/components/ui/motion";
 
 function CreativeCard({
   item,
   index,
 }: {
-  item: (typeof aigcCreativeItems)[number];
+  item: AigcCreativeItem;
   index: number;
 }) {
   const [hovered, setHovered] = useState(false);
@@ -96,11 +96,19 @@ export function AigcCreativeSection() {
           </div>
         </FadeIn>
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {aigcCreativeItems.map((item, index) => (
-            <CreativeCard key={item.id} item={item} index={index} />
-          ))}
-        </div>
+        {aigcCreativeItems.length > 0 ? (
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {aigcCreativeItems.map((item, index) => (
+              <CreativeCard key={item.id} item={item} index={index} />
+            ))}
+          </div>
+        ) : (
+          <FadeIn delay={0.1}>
+            <div className="mt-10 flex aspect-[4/3] max-w-md items-center justify-center rounded-2xl border border-dashed border-black/[0.08] bg-white/50">
+              <p className="text-sm text-[var(--muted)]">视频作品即将上线</p>
+            </div>
+          </FadeIn>
+        )}
       </div>
     </section>
   );
