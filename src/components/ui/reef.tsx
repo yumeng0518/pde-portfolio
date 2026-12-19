@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-// Sample a folded surface on a fixed character grid. Where the slopes turn
+// Sample a folded surface on a square grid. Where the slopes turn
 // towards the viewer, more samples hit the same cell and the ink gets denser.
 function terrain(cols: number, rows: number) {
   const ink = new Float32Array(cols * rows);
@@ -25,95 +25,138 @@ function terrain(cols: number, rows: number) {
   return ink;
 }
 
+type Pixel = {
+  x: number; y: number; size: number; color: string; alpha: number;
+  phase: number; speed: number; amplitude: number;
+};
+
 export function Reef() {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const zone = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const el = canvas.current;
+    const band = zone.current;
     const ctx = el?.getContext("2d");
-    if (!ctx || !el) return;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0, width = 0, height = 0, step = 0;
-    let px = 0, py = 0, started = -10000;
-    type Cell = {x:number; y:number; v:number; glyph:string; color:string};
-    let cells: Cell[] = [];
+    if (!ctx || !el || !band) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0, timer = 0, visible = false;
+    let px = 0, py = 0, started = -Infinity;
+    let scale = 1;
+    let pixels: Pixel[] = [];
 
+    // Keep square edges on physical pixels, even at fractional screen scales.
     function draw(now: number) {
-      if (!ctx) return;
-      const t = (now - started) / 1150;
-      const wave = t < 1 && !motion.matches;
-      ctx.clearRect(0, 0, width, height);
-      ctx.font = "600 " + (step * 1.24) + "px monospace";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      for (const cell of cells) {
-        const {x,y,glyph,v,color} = cell;
+      if (!ctx || !el) return;
+      const still = reduced.matches;
+      const t = (now - started) / 920;
+      const wave = t < 1 && !still;
+      ctx.clearRect(0, 0, el.width, el.height);
+      for (const {x,y,size,alpha,color,phase,speed,amplitude} of pixels) {
+        const time = now * speed + phase;
+        const dx = still ? 0 : Math.sin(time) * amplitude * .66;
+        const dy = still ? 0 : Math.sin(time * 1.37 + phase) * amplitude;
         let offset = 0;
         if (wave) {
-          const d = Math.hypot(x-px, y-py);
-          const r = (d - t * 225)/45;
+          const r = (Math.hypot(x-px, y-py) - t * 190) / 40;
           offset = Math.cos(r*2.3) * Math.exp(-r*r) * (1-t);
         }
-        const top = y - offset*17;
-        const size = step * Math.min(.97, .16 + .8*v + Math.abs(offset)*.4);
-        ctx.globalAlpha = Math.min(1, .2 + v*1.15 + Math.abs(offset));
-        ctx.fillStyle = offset > .27 ? "#00bcd4" : color;
-        if (glyph) ctx.fillText(glyph,x,top);
-        else ctx.fillRect(x-size/2,top-size/2,size,size);
+        ctx.globalAlpha = Math.min(1, alpha + Math.abs(offset)*.35);
+        ctx.fillStyle = offset > .35 ? "#00b9f5" : color;
+        ctx.fillRect(Math.round((x+dx)*scale), Math.round((y+dy-offset*8)*scale), size, size);
       }
-      if (wave) frame = requestAnimationFrame(draw);
+      if (!still && visible && !document.hidden) {
+        // Idle jitter needs only a few updates per second. Touch gets full rate.
+        if (wave) frame = requestAnimationFrame(draw);
+        else timer = window.setTimeout(() => { frame = requestAnimationFrame(draw); }, 50);
+      }
     }
+
+    function refresh() {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      if (visible && !document.hidden) frame = requestAnimationFrame(draw);
+    }
+
     function resize() {
-      if (!ctx || !el) return;
-      width = el.clientWidth;
-      height = el.clientHeight;
-      if (!width || !height) return;
-      const scale = Math.min(window.devicePixelRatio, 2);
-      el.width = width * scale;
-      el.height = height * scale;
-      ctx.scale(scale,scale);
-      step = Math.max(5.8,Math.min(12,width/111));
-      const cols = Math.ceil(width/step);
-      const rows = Math.ceil(height/step);
+      if (!el || !band) return;
+      const bounds = el.getBoundingClientRect();
+      const area = band.getBoundingClientRect();
+      if (!bounds.width || !area.height) return;
+      scale = Math.min(window.devicePixelRatio, 2);
+      el.width = Math.round(bounds.width * scale);
+      el.height = Math.round(bounds.height * scale);
+      const step = Math.max(8,Math.round(area.width / 68));
+      const cols = Math.ceil(area.width / step);
+      const rows = Math.ceil(area.height / step);
       const values = terrain(cols, rows);
+      const mobile = area.width >= bounds.width - 1;
       let seed = 701;
       function random() {
         seed = (Math.imul(seed,1664525)+1013904223) >>> 0;
         return seed / 4294967296;
       }
-      cells = [];
-      values.forEach((value, index)=>{
-        const x = (index % cols + .5) * step;
-        const y = (Math.floor(index/cols) + .5) * step;
-        const v = Math.min(1,Math.pow(value,.86)*(.6+random()*.72));
-        const scatter = random();
-        if (v < .02 && scatter > .044) return;
-        const symbols = "0011+01/10";
-        const glyph = random() < (v > .78 ? .14 : .33) ? symbols[Math.floor(random()*symbols.length)] : "";
-        const color = v < .33 ? "#5293fa" : v > .93 ? "#132fc7" : "#195bff";
-        cells.push({x,y,v:Math.max(v, random()*.22),glyph,color});
-      });
-      cancelAnimationFrame(frame);
-      draw(performance.now());
+      pixels = [];
+      // The same grid extends behind the copy in a much paler tint.
+      const left = area.left - bounds.left;
+      const top = area.top - bounds.top;
+      for (let j = Math.floor(-top/step); j < rows + Math.ceil((bounds.height-area.height-top)/step); j++) {
+        for (let i = Math.floor(-left/step); i < cols; i++) {
+          const x = left + i*step;
+          const y = top + j*step;
+          const value = i >= 0 && j >= 0 && j < rows ? values[j*cols+i] : 0;
+          const fade = mobile ? Math.min(1, (j+1)/3, (rows-j)/3) : Math.min(1,(i+1)/(cols*.32));
+          const v = Math.min(1, Math.pow(value,.72) * (.68+random()*.61)) * Math.max(0,fade);
+          const mist = v < .04;
+          if (mist && random() > .19) continue;
+          const size = Math.round(step * scale * (mist ? .32 + random()*.62 : .45 + .45*v));
+          const color = mist ? "#638cff" : v < .35 ? "#528cff" : v > .92 ? "#1239df" : "#175bff";
+          const alpha = mist ? .035 + random()*.09 : .21 + v*.79;
+          const inset = (step - size/scale)/2;
+          pixels.push({
+            x:x+inset, y:y+inset, size, color, alpha,
+            phase:random()*Math.PI*2, speed:.003+random()*.005,
+            amplitude:Math.min(1.6,step*.16)*(.35+random()*.65)
+          });
+        }
+      }
+      refresh();
     }
-    const observer = new ResizeObserver(resize);
-    observer.observe(el);
+
     function ripple(event: PointerEvent) {
-      if (!el || motion.matches) return;
+      if (!el || reduced.matches) return;
       const rect = el.getBoundingClientRect();
       px = event.clientX - rect.left;
       py = event.clientY - rect.top;
       started = performance.now();
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(draw);
+      refresh();
     }
+    const observer = new ResizeObserver(resize);
+    observer.observe(el);
+    observer.observe(band);
+    const viewport = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      refresh();
+    });
+    viewport.observe(el);
+    reduced.addEventListener("change", refresh);
+    document.addEventListener("visibilitychange", refresh);
     el.addEventListener("pointermove", ripple);
     el.addEventListener("pointerdown", ripple);
     return () => {
       observer.disconnect();
+      viewport.disconnect();
       cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      reduced.removeEventListener("change", refresh);
+      document.removeEventListener("visibilitychange", refresh);
       el.removeEventListener("pointermove", ripple);
       el.removeEventListener("pointerdown", ripple);
     };
   }, []);
-  return <canvas className="reef" ref={canvas} aria-hidden="true"/>;
+  return (
+    <>
+      <canvas className="reef" ref={canvas} aria-hidden="true"/>
+      <span className="reef-zone" ref={zone} aria-hidden="true"/>
+    </>
+  );
 }
