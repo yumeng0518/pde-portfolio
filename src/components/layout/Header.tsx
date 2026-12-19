@@ -10,12 +10,10 @@ export function Header({ detail = false }: { detail?: boolean }) {
           <HashLink href="/#work" className="back">← 作品列表</HashLink>
         ) : (
           <Link href="/" aria-label="Darkreef 首页" className="brand">
-            <svg aria-hidden="true" width="30" height="28" viewBox="0 0 32 32" fill="currentColor">
-              <path d="M0 27 9 5h6L6 27Z" opacity=".42" />
-              <path d="M9 27 18 5h6l-9 22Z" opacity=".72" />
-              <path d="M18 27 27 5h5l-9 22Z" />
+            <svg aria-hidden="true" width="44" height="32" viewBox="0 0 42 32" fill="currentColor">
+              <path fillRule="evenodd" d="M0 2H14V5H18V9H21V23H18V27H14V30H0V22H5V17H0V12H7V8H0ZM9 9V23H13V20H15V12H13V9Z"/>
+              <path d="M19 2H33V5H37V8H40V15H37V18H33V21H36V24H39V27H42V30H32V27H29V24H26V21H23V15H31V12H33V9H23V6H19Z"/>
             </svg>
-            <span>Darkreef</span>
           </Link>
         )}
         <nav aria-label="主要导航">
@@ -28,7 +26,7 @@ export function Header({ detail = false }: { detail?: boolean }) {
           ) : navItems.map((item) => (
             <HashLink key={item.href} href={item.href}>{item.label}</HashLink>
           ))}
-          <HashLink className="contact-link" href="/#contact">联系我</HashLink>
+          <HashLink className="contact-link" href="/#contact">联系我<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></HashLink>
         </nav>
       </div>
     </header>

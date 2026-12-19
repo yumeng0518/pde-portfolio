@@ -1,30 +1,24 @@
 import Link from "next/link";
 import { HashLink } from "@/components/ui/hash-link";
-import { Layers } from "@/components/ui/layers";
+import { Reef } from "@/components/ui/reef";
 import { siteConfig } from "@/content/site";
 
 export function HeroSection() {
   return (
     <section className="hero">
-      <div className="wrap">
-        <div className="intro">
-          <div className="hero-copy">
-            <p className="kicker"><i /> 上海 · 求职方向</p>
-            <h1>{siteConfig.name}<br/><em>AI 产品经理</em></h1>
-          </div>
-          <HashLink className="sculpture" href="#lab" aria-label="前往实验室，调整层叠模型">
-            <Layers/>
+      <div className="wrap intro">
+        <div className="kicker"><i/> SHANGHAI, CN <b/> PORTFOLIO 2026</div>
+        <h1>Darkreef<span aria-hidden="true"/></h1>
+        <p className="byline">{siteConfig.name} <span>/</span> AI 产品经理</p>
+        <Reef/>
+        <p className="lead">我在美团参与 AI 搜索与创作工具设计，也用代码和 3D 打印做潮玩定制原型。</p>
+        <div className="actions">
+          <HashLink href="#work" className="button primary">精选项目
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M9 2v14m-6-6 6 6 6-6"/></svg>
           </HashLink>
-          <p className="lead">我在美团参与 AI 搜索和创作工具建设，也把三维打样经验做成能在浏览器里试用的定制原型。</p>
-          <div className="actions">
-            <HashLink href="#work" className="button primary">精选项目 <span aria-hidden="true">↓</span></HashLink>
-            <Link href="/resume" className="button">项目简历 <span aria-hidden="true">↗</span></Link>
-          </div>
-        </div>
-        <div className="facts" aria-label="项目交付范围">
-          <Link href="/work/meiling-ai-tools"><strong>10<em>+</em></strong>接入创作工具</Link>
-          <Link href="/work/geo-portal"><strong>4<em>条</em></strong>覆盖业务线</Link>
-          <HashLink href="#work"><strong>5<em>个</em></strong>可看演示的项目</HashLink>
+          <Link href="/resume" className="button">项目简历
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 15 15 3M4 3h11v11"/></svg>
+          </Link>
         </div>
       </div>
     </section>

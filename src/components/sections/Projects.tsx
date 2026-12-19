@@ -11,7 +11,8 @@ export function ProjectsSection({ projects }: { projects: Card[] }) {
   return (
     <section id="work" className="wrap block-section">
       <div className="section-heading">
-        <h2>精选项目 <sup>{String(projects.length).padStart(2, "0")}</sup></h2>
+        <h2>精选项目 <span>SELECTED WORK</span></h2>
+        <small className="count">[ 0{projects.length} ]</small>
         <div role="group" aria-label="作品布局" className="view-switch">
           {[false, true].map(grid => (
             <button key={String(grid)} type="button" onClick={() => setCompact(grid)}
@@ -33,10 +34,10 @@ export function ProjectsSection({ projects }: { projects: Card[] }) {
                 <img src={item.cover} alt="" loading={i === 0 ? "eager" : "lazy"}/>
               </div>
               <div className="project-info">
-                <small>{item.category}</small>
+                <small><b>0{i+1} / </b>{item.category}</small>
                 <h3>{item.name}</h3>
                 <p>{item.title}</p>
-                <span aria-hidden="true">↗</span>
+                <span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 17 17 3M5 3h12v12"/></svg></span>
               </div>
             </article>
           </Link>

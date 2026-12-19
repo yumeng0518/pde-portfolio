@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: `${siteConfig.name} · ${siteConfig.role}`,
+  title: `Darkreef ｜ ${siteConfig.name} · ${siteConfig.role}`,
   description: "张鹏飞的 AI 产品作品集，记录美灵 AI、GEO 运营平台与三维定制原型中的产品决策和实践。",
   keywords: ["张鹏飞", "AI 产品经理", "产品设计", "三维定制", "作品集"],
 };
