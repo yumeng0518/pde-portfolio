@@ -231,7 +231,7 @@ details p { margin:0 0 20px; color:var(--muted); max-width:50em; }
 .mast .brand { min-width:44px; justify-content:start; }
 .mast nav .contact-link { border:1px solid var(--line); min-height:40px; border-radius:5px; padding:0 17px; gap:9px; }
 .contact-link svg { width:14px; color:var(--accent); }
-.reef { position:absolute; inset:0; width:100%; height:100%; }
+.reef { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; image-rendering:pixelated; }
 .kicker,.section-heading h2 span,.count,.project-info b { font:500 12px/1.3 var(--mono); letter-spacing:.06em; color:var(--muted); }
 .kicker { display:flex; align-items:center; gap:12px; color:#35445d; }
 .kicker i { width:8px; height:8px; background:var(--accent); }
@@ -287,9 +287,7 @@ details p { margin:0 0 20px; color:var(--muted); max-width:50em; }
   position:relative;
   isolation:isolate;
   overflow:hidden;
-  background:
-    radial-gradient(ellipse at 52% 47%, #fff 5%, #f9fbffbd 42%, transparent 75%),
-    linear-gradient(130deg,#c2e0ff 0%,#edf5ff 27%,#f7fbff 54%,#ecf4ff 73%,#bedaff);
+  background:radial-gradient(ellipse at center,#fff,#f5faff);
   border-bottom:1px solid var(--line);
 }
 .intro {
@@ -299,10 +297,7 @@ details p { margin:0 0 20px; color:var(--muted); max-width:50em; }
   align-items:center;
   text-align:center;
   padding-block:clamp(31px,3.25vw,57px);
-  pointer-events:none;
 }
-.intro a { pointer-events:auto; }
-.intro :is(h1,p) { pointer-events:auto; }
 .hero h1 {
   position:relative;
   margin:16px .1em 8px 0;
