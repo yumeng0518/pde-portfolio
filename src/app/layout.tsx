@@ -17,14 +17,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: `${siteConfig.name} · ${siteConfig.role}`,
-  description:
-    "张鹏飞 · 产品设计工程师（PDE）作品集——以产品洞察、设计巧思与 AI 辅助端到端交付能力，面向 AI 驱动的产品组织。",
-  keywords: [
-    "PDE",
-    "产品设计工程师",
-    "作品集",
-    "Product Design Engineer",
-  ],
+  description: "张鹏飞的 AI 产品作品集，记录美灵 AI、GEO 运营平台与三维定制原型中的产品决策和实践。",
+  keywords: ["张鹏飞", "AI 产品经理", "产品设计", "三维定制", "作品集"],
 };
 
 export default function RootLayout({

@@ -1,6 +1,6 @@
 export const siteConfig = {
   name: "张鹏飞",
-  role: "产品设计工程师 · PDE",
+  role: "AI 产品经理 · 产品设计与技术实现",
   tagline: "从需求洞察到产品上线，端到端交付",
   email: "yumeng0518399@qq.com",
   phone: "17638826506",
@@ -18,8 +18,8 @@ export const siteConfig = {
 
 export const navItems = [
   { label: "作品", href: "#work" },
-  { label: "流程", href: "#process" },
-  { label: "服务", href: "#services" },
+  { label: "实验室", href: "#lab" },
+  { label: "关于", href: "#about" },
 ];
 
 export const paradigmContent = {

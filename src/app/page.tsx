@@ -1,34 +1,46 @@
+import Link from "next/link";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { AmbientBackground, GridOverlay } from "@/components/ui/ambient";
 import { HashScroll } from "@/components/ui/hash-scroll";
 import { HeroSection } from "@/components/sections/Hero";
 import { ProjectsSection } from "@/components/sections/Projects";
-import { ProcessSection } from "@/components/sections/Process";
-import { ParadigmSection } from "@/components/sections/Paradigm";
+import { Lab } from "@/components/sections/Lab";
 import { ContactSection } from "@/components/sections/Contact";
+import { cases, notes, career } from "@/content/portfolio";
+import { getProject } from "@/content/projects";
 
 export default function Home() {
+  const projects = cases.map(({ slug, name, category, title }) => ({
+    slug, name, category, title, cover: (process.env.NEXT_PUBLIC_BASE_PATH ?? "") + getProject(slug)!.cover
+  }));
   return (
     <>
       <HashScroll />
-      <AmbientBackground />
-      <GridOverlay />
       <Header />
       <main>
         <HeroSection />
-        <ProjectsSection />
-        <ProcessSection />
-        <ParadigmSection />
-      </main>
-      <div className="relative overflow-hidden border-t border-[var(--glass-border-sm)] bg-[var(--glass-bg-sm)] shadow-[0_-12px_48px_rgba(0,0,0,0.05)] backdrop-blur-[24px]">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent"
-        />
+        <ProjectsSection projects={projects} />
+        <Lab />
+        <section className="wrap block-section notes">
+          <div className="section-heading"><h2>产品思考</h2></div>
+          {notes.map(([title, body]) => (
+            <details key={title}><summary>{title}</summary><p>{body}</p></details>
+          ))}
+        </section>
+        <section id="about" className="wrap block-section">
+          <div className="section-heading">
+            <h2>关于我</h2>
+            <Link className="text-link" href="/resume">查看简历 ↗</Link>
+          </div>
+          <div className="history">
+            {career.map(([date, title, text]) => (
+              <div key={date}><small>{date}</small><h3>{title}</h3><p>{text}</p></div>
+            ))}
+          </div>
+        </section>
         <ContactSection />
-        <Footer />
-      </div>
+      </main>
+      <Footer />
     </>
   );
 }
