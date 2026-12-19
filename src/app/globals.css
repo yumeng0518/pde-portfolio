@@ -74,3 +74,50 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* A short, fixed navigation bar replaces the floating desktop header. */
+@media (width < 48rem) {
+  html {
+    scroll-padding-top: calc(4.75rem + env(safe-area-inset-top));
+    background: #f4f6fa;
+  }
+
+  body {
+    background: radial-gradient(ellipse 90% 320px at 100% 135px, #dceaff, transparent),
+      linear-gradient(#fafcff, #f4f6fa 440px);
+    overflow-wrap: break-word;
+  }
+
+  article {
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-art {
+    position: absolute;
+    top: calc(6.2rem + env(safe-area-inset-top));
+    right: -6%;
+    width: min(59%, 16rem);
+    aspect-ratio: 4 / 3;
+    background: url("/pde-hero.png") center / cover;
+    mix-blend-mode: multiply;
+    mask-image: radial-gradient(ellipse at center, black 50%, transparent 72%);
+  }
+
+  .project-list[data-compact="true"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+
+    .project-cover { aspect-ratio: 4 / 3; }
+    .project-info { padding: 12px; }
+    h3 { padding: 0; font-size: 14px; line-height: 1.5; }
+    .project-info > :not(h3) { display: none; }
+  }
+}
+
+/* Avoid waiting for scroll animations on touch screens and with reduced motion. */
+@media (width < 48rem), (prefers-reduced-motion: reduce) {
+  .reveal, .project-list > div, #process .grid > div, figure {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

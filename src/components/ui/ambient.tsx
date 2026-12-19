@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 
 export function AmbientBackground() {
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 hidden overflow-hidden md:block">
       <motion.div
         animate={{
           x: [0, 30, -20, 0],
@@ -41,7 +41,7 @@ export function GridOverlay() {
     <div
       aria-hidden
       className={cn(
-        "pointer-events-none fixed inset-0 -z-10 opacity-[0.35]",
+        "pointer-events-none fixed inset-0 -z-10 hidden md:block opacity-[0.35]",
         "bg-[linear-gradient(to_right,rgba(0,0,0,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,0,0,0.03)_1px,transparent_1px)]",
         "bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]",
       )}

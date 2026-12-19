@@ -1,13 +1,14 @@
 "use client";
 
-import { useRef, useState, useCallback, useEffect } from "react";
+import { useContext, useRef, useState, useCallback, useEffect } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { ProjectView } from "@/components/ui/project-view";
 import { featuredProjects } from "@/content/projects";
-import { HashLink } from "@/components/ui/hash-link";
 import { FadeIn } from "@/components/ui/motion";
 
 export function ProjectsSection() {
+  const { compact, setCompact } = useContext(ProjectView);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
@@ -20,7 +21,11 @@ export function ProjectsSection() {
   }, []);
 
   useEffect(() => {
-    checkScroll();
+    const rail = scrollRef.current;
+    if (!rail) return;
+    const observer = new ResizeObserver(checkScroll);
+    observer.observe(rail);
+    return () => observer.disconnect();
   }, [checkScroll]);
 
   const scroll = (direction: "left" | "right") => {
@@ -33,31 +38,49 @@ export function ProjectsSection() {
   };
 
   return (
-    <section id="work" className="scroll-mt-28 px-4 py-20 sm:px-6 sm:py-28">
-      <div className="mx-auto max-w-6xl">
+    <section id="work" className="px-4 pt-1 pb-6 sm:px-6 md:scroll-mt-28 md:py-28">
+      <div className="mx-auto max-w-xl md:max-w-6xl">
         {/* Header */}
         <FadeIn>
-          <div className="flex items-end justify-between">
-            <div className="flex items-center gap-3">
-              <span className="text-lg font-bold text-[var(--accent)]">•</span>
-              <h2 className="text-2xl font-bold tracking-[-0.02em]">作品案例</h2>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 md:gap-3">
+              <span className="hidden text-lg font-bold text-[var(--accent)] md:block">•</span>
+              <h2 className="text-xl font-bold tracking-tight md:text-2xl">作品案例</h2>
+              <span className="text-sm tabular-nums text-slate-500">
+                {String(featuredProjects.length).padStart(2, "0")}
+              </span>
             </div>
-            <HashLink
-              href="#work"
-              className="text-sm font-medium text-[var(--accent)] transition-opacity hover:opacity-70"
-            >
-              查看全部作品 →
-            </HashLink>
+            <div role="group" aria-label="作品布局" className="flex rounded-xl bg-slate-200/70 md:hidden">
+              {[false, true].map((grid) => (
+                <button
+                  key={String(grid)}
+                  type="button"
+                  aria-label={grid ? "双列浏览" : "单列浏览"}
+                  aria-pressed={compact === grid}
+                  onClick={() => setCompact(grid)}
+                  className="grid size-11 place-items-center rounded-xl text-slate-500 aria-pressed:bg-white aria-pressed:text-[var(--accent)] aria-pressed:shadow-sm"
+                >
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    {grid ? (
+                      <path d="M2 2h7v7H2zM11 2h7v7h-7zM2 11h7v7H2zM11 11h7v7h-7z" />
+                    ) : (
+                      <path d="M2 2h16v7H2zM2 11h16v7H2z" />
+                    )}
+                  </svg>
+                </button>
+              ))}
+            </div>
           </div>
         </FadeIn>
 
         {/* Scrollable cards */}
-        <div className="relative mt-8">
+        <div className="relative mt-4 md:mt-8">
           {/* Left arrow */}
           {canScrollLeft && (
             <button
+              aria-label="向左查看作品"
               onClick={() => scroll("left")}
-              className="absolute -left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-black/[0.06] bg-white shadow-md transition-all hover:shadow-lg"
+              className="absolute -left-3 top-1/2 z-10 hidden md:flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-black/[0.06] bg-white shadow-md transition-all hover:shadow-lg"
             >
               ‹
             </button>
@@ -66,8 +89,9 @@ export function ProjectsSection() {
           {/* Right arrow */}
           {canScrollRight && (
             <button
+              aria-label="向右查看作品"
               onClick={() => scroll("right")}
-              className="absolute -right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-black/[0.06] bg-white shadow-md transition-all hover:shadow-lg"
+              className="absolute -right-3 top-1/2 z-10 hidden md:flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-black/[0.06] bg-white shadow-md transition-all hover:shadow-lg"
             >
               ›
             </button>
@@ -76,7 +100,8 @@ export function ProjectsSection() {
           <div
             ref={scrollRef}
             onScroll={checkScroll}
-            className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 scrollbar-hide"
+            data-compact={compact}
+            className="project-list grid grid-cols-1 gap-5 md:flex md:snap-x md:snap-mandatory md:overflow-x-auto md:pb-4"
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
             {featuredProjects.map((project, index) => (
@@ -90,34 +115,37 @@ export function ProjectsSection() {
                   duration: 0.5,
                   ease: [0.22, 1, 0.36, 1] as const,
                 }}
-                className="w-[260px] flex-shrink-0 snap-start"
+                className="min-w-0 flex-shrink-0 snap-start md:w-[260px]"
               >
-                <Link href={`/work/${project.slug}`} prefetch={false} className="group block">
-                  <article className="overflow-hidden rounded-2xl border border-black/[0.04] bg-white p-3 shadow-[0_2px_12px_rgba(0,0,0,0.04)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)]">
+                <Link href={`/work/${project.slug}`} prefetch={false} className="group block h-full active:opacity-80">
+                  <article className="max-md:h-full overflow-hidden rounded-2xl border border-black/[0.04] bg-white md:p-3 shadow-[0_2px_12px_rgba(0,0,0,0.04)] transition-all duration-300 md:hover:-translate-y-1 hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)]">
                     {/* Cover */}
-                    <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-gray-100">
+                    <div className="project-cover relative aspect-[3/2] overflow-hidden bg-gray-100 md:aspect-[4/3] md:rounded-xl">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={project.cover}
-                        alt={project.title}
-                        loading="lazy"
-                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        alt=""
+                        loading={index === 0 ? "eager" : "lazy"}
+                        className="absolute inset-0 h-full w-full object-cover max-md:object-[center_22%] transition-transform duration-500 md:group-hover:scale-105"
                       />
                     </div>
 
                     {/* Info */}
-                    <div className="mt-3 px-1 pb-1">
-                      <h3 className="text-sm font-bold tracking-[-0.01em]">
+                    <div className="project-info relative p-4 md:mt-3 md:px-1 md:pt-0 md:pb-1">
+                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="absolute top-4 right-4 size-6 text-[var(--accent)] md:hidden">
+                        <path d="M5 19 19 5M6 5h13v13" />
+                      </svg>
+                      <h3 className="pr-8 text-lg font-bold tracking-tight md:pr-0 md:text-sm">
                         {project.title}
                       </h3>
-                      <p className="mt-1 line-clamp-1 text-xs text-[var(--muted)]">
+                      <p className="mt-1 text-sm leading-relaxed max-md:text-balance md:line-clamp-1 md:text-xs text-[var(--muted)]">
                         {project.subtitle}
                       </p>
                       <div className="mt-2.5 flex flex-wrap gap-1.5">
                         {project.tags.slice(0, 2).map((tag) => (
                           <span
                             key={tag}
-                            className="rounded-md bg-gray-100 px-2 py-0.5 text-[10px] font-medium text-[var(--muted)]"
+                            className="rounded-md bg-gray-100 px-2 py-0.5 text-xs md:text-[10px] font-medium text-[var(--muted)]"
                           >
                             {tag}
                           </span>

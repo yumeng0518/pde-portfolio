@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { ProjectViewProvider } from "@/components/ui/project-view";
 import { siteConfig } from "@/content/site";
 
 const segoeFallback = Inter({
@@ -34,9 +35,11 @@ export default function RootLayout({
   return (
     <html
       lang="zh-CN"
-      className={`${segoeFallback.variable} ${geistMono.variable} h-full scroll-smooth antialiased`}
+      className={`${segoeFallback.variable} ${geistMono.variable} h-full motion-safe:scroll-smooth antialiased`}
     >
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        <ProjectViewProvider>{children}</ProjectViewProvider>
+      </body>
     </html>
   );
 }

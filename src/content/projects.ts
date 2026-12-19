@@ -2,6 +2,7 @@ export type MediaItem = {
   type: "image" | "video";
   url: string;
   caption?: string;
+  portrait?: boolean;
   section?: "hero" | "background" | "requirements" | "design" | "delivery" | "retrospective";
 };
 
@@ -331,6 +332,7 @@ const rawFeaturedProjects: Project[] = [
       {
         type: "video",
         url: "/media/flower/demo-video.mp4",
+        portrait: true,
         caption: "赏花目的地推荐 Demo 演示",
         section: "hero",
       }
@@ -444,6 +446,7 @@ const rawFeaturedProjects: Project[] = [
       {
         type: "video",
         url: "/media/food-card/flip-card-demo.mp4",
+        portrait: true,
         caption: "美食玩法卡 3D 翻卡交互演示",
         section: "hero",
       },

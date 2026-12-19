@@ -35,7 +35,7 @@ export function FadeIn({
         delay,
         ease: [0.22, 1, 0.36, 1],
       }}
-      className={className}
+      className={cn("reveal", className)}
       {...props}
     >
       {children}

@@ -3,20 +3,20 @@ import { siteConfig } from "@/content/site";
 
 export function Footer() {
   return (
-    <footer className="px-4 pb-10 pt-16 sm:px-6 sm:pb-12">
+    <footer className="px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-8 md:pt-16 sm:px-6 sm:pb-12">
       <div className="mx-auto max-w-3xl">
         {/* Contact info line */}
         <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-sm text-[var(--muted)]">
           <a
             href={`mailto:${siteConfig.email}`}
-            className="rounded-lg px-2 py-1 transition-colors hover:text-[var(--foreground)]"
+            className="flex min-h-11 items-center rounded-lg px-2 py-1 md:min-h-0 transition-colors hover:text-[var(--foreground)]"
           >
             {siteConfig.email}
           </a>
           <span className="hidden sm:inline text-black/[0.1]">|</span>
           <a
             href={`tel:${siteConfig.phone}`}
-            className="rounded-lg px-2 py-1 transition-colors hover:text-[var(--foreground)]"
+            className="flex min-h-11 items-center rounded-lg px-2 py-1 md:min-h-0 transition-colors hover:text-[var(--foreground)]"
           >
             {siteConfig.phone}
           </a>

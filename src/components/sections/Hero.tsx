@@ -13,8 +13,22 @@ const capabilities = [
 
 export function HeroSection() {
   return (
-    <section className="relative px-4 sm:px-6">
-      <div className="mx-auto w-full max-w-6xl pb-16 pt-32 sm:pb-20 sm:pt-40">
+    <section className="relative overflow-x-clip px-4 sm:px-6">
+      <div className="relative mx-auto max-w-xl pb-6 pt-[calc(6.25rem+env(safe-area-inset-top))] md:hidden">
+        <div aria-hidden="true" className="mobile-art" />
+        <div className="relative">
+          <p className="flex items-center gap-2 text-[10px] font-semibold tracking-[.14em] text-[#38648e]">
+            <span className="h-px w-5 bg-current" />
+            PRODUCT DESIGN ENGINEER
+          </p>
+          <h1 className="mt-4 text-[clamp(2rem,9.6vw,3rem)] font-bold leading-[1.16] tracking-tight">
+            产品设计<br />
+            <span className="text-[var(--accent)]">与 AI 开发</span>
+          </h1>
+          <p className="mt-5 text-sm leading-relaxed text-slate-600">{siteConfig.tagline}</p>
+        </div>
+      </div>
+      <div className="mx-auto hidden w-full md:block max-w-6xl pb-16 pt-32 sm:pb-20 sm:pt-40">
         <div className="grid items-center gap-12 lg:grid-cols-[1fr_auto]">
           {/* Left content */}
           <div>
@@ -84,7 +98,7 @@ export function HeroSection() {
           </div>
 
           {/* Right decorative element */}
-          <FadeIn delay={0.2} direction="left">
+          <FadeIn delay={0.2} direction="left" className="hidden lg:block">
             <div className="relative hidden h-[400px] w-[400px] overflow-visible lg:block">
               <motion.div
                 animate={{ y: [0, -8, 0] }}

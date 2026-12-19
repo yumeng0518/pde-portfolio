@@ -10,7 +10,7 @@ const prose =
 const label =
   "text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--muted)]";
 const textPanel =
-  "rounded-2xl bg-white px-6 py-8 shadow-[0_4px_24px_rgba(0,0,0,0.04)] sm:px-8 sm:py-9";
+  "rounded-2xl bg-white px-4 py-5 shadow-[0_4px_24px_rgba(0,0,0,0.04)] sm:px-8 sm:py-9";
 
 function TextPanel({
   children,
@@ -34,7 +34,7 @@ function SectionHeader({
   return (
     <div className="border-b border-black/[0.06] pb-5">
       <p className={label}>{index}</p>
-      <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] sm:text-[1.65rem]">
+      <h2 className="mt-2 text-xl font-semibold tracking-[-0.03em] sm:text-[1.65rem]">
         {title}
       </h2>
       {desc && (
@@ -54,7 +54,7 @@ function SubBlock({
   accent: string;
 }) {
   return (
-    <div className="relative pl-5 sm:pl-6">
+    <div className="relative pl-3 sm:pl-6">
       <span
         aria-hidden
         className="absolute left-0 top-1.5 h-[calc(100%-0.375rem)] w-0.5 rounded-full opacity-80"
@@ -98,7 +98,7 @@ function MediaGallery({
   if (!items?.length) return null;
 
   return (
-    <div className="mt-8 space-y-6">
+    <div className="space-y-4 md:mt-8 md:space-y-6">
       {items.map((item, i) => (
         <motion.figure
           key={i}
@@ -113,7 +113,10 @@ function MediaGallery({
               src={item.url}
               controls
               preload="metadata"
-              className="aspect-video w-full bg-black/5"
+              aria-label={item.caption || "项目演示"}
+              className={item.portrait
+                ? "mx-auto aspect-[9/19.5] max-h-[68svh] w-auto max-w-full bg-black/5 object-contain"
+                : "aspect-video w-full bg-black/5 object-contain"}
               playsInline
             />
           ) : (
@@ -157,9 +160,9 @@ export function WorkDetailContent({ project }: { project: Project }) {
   const retrospectiveMedia = getMediaBySection(project.media, "retrospective");
 
   return (
-    <article className="mt-10 space-y-8 sm:mt-12 sm:space-y-10">
+    <article className="mt-5 space-y-5 md:mt-12 md:space-y-10">
       {/* Hero */}
-      <FadeIn delay={0.08}>
+      <FadeIn id="demo" delay={0.08}>
         {heroMedia.length > 0 ? (
           <MediaGallery items={heroMedia} accent={accent} />
         ) : (
@@ -182,10 +185,10 @@ export function WorkDetailContent({ project }: { project: Project }) {
       </FadeIn>
 
       {/* 概述 */}
-      <FadeIn delay={0.1}>
+      <FadeIn id="overview" delay={0.1}>
         <TextPanel className="space-y-5">
           <p className={label}>Overview</p>
-          <p className="text-lg leading-[1.75] tracking-[-0.01em] text-[var(--foreground)] sm:text-xl sm:leading-[1.8]">
+          <p className="text-base leading-[1.8] tracking-[-0.01em] text-[var(--foreground)] sm:text-xl sm:leading-[1.8]">
             {project.summary}
           </p>
           <div className="flex flex-wrap gap-2 pt-1">
@@ -202,15 +205,15 @@ export function WorkDetailContent({ project }: { project: Project }) {
       </FadeIn>
 
       {/* 背景 */}
-      <FadeIn delay={0.12}>
+      <FadeIn id="background" delay={0.12}>
         <section className="space-y-6">
-          <TextPanel className="space-y-8">
+          <TextPanel className="space-y-5 sm:space-y-8">
             <SectionHeader
               index="01"
               title="项目背景"
               desc="业务目标 · 用户痛点 · 市场现状 · 竞品分析"
             />
-            <div className="grid gap-8 sm:gap-10">
+            <div className="grid gap-5 sm:gap-10">
               <SubBlock title="业务目标" accent={accent}>
                 <TextBlock text={project.background.businessGoal} />
               </SubBlock>
@@ -232,22 +235,22 @@ export function WorkDetailContent({ project }: { project: Project }) {
       </FadeIn>
 
       {/* 需求 */}
-      <FadeIn delay={0.14}>
+      <FadeIn id="requirements" delay={0.14}>
         <section className="space-y-6">
-          <TextPanel className="space-y-8">
+          <TextPanel className="space-y-5 sm:space-y-8">
             <SectionHeader
               index="02"
               title="需求拆解"
               desc="用户画像 · 用户旅程 · 核心与次要需求"
             />
-            <div className="grid gap-8 sm:gap-10">
+            <div className="grid gap-5 sm:gap-10">
               <SubBlock title="用户画像" accent={accent}>
                 <TextBlock text={project.requirements.userPersona} />
               </SubBlock>
               <SubBlock title="用户旅程" accent={accent}>
                 <TextBlock text={project.requirements.userJourney} />
               </SubBlock>
-              <div className="grid gap-8 sm:grid-cols-2 sm:gap-10">
+              <div className="grid gap-5 sm:grid-cols-2 sm:gap-10">
                 <SubBlock title="核心需求" accent={accent}>
                   <BulletList items={project.requirements.coreNeeds} accent={accent} />
                 </SubBlock>
@@ -267,15 +270,15 @@ export function WorkDetailContent({ project }: { project: Project }) {
       </FadeIn>
 
       {/* 方案 */}
-      <FadeIn delay={0.16}>
+      <FadeIn id="design" delay={0.16}>
         <section className="space-y-6">
-          <TextPanel className="space-y-8">
+          <TextPanel className="space-y-5 sm:space-y-8">
             <SectionHeader
               index="03"
               title="方案设计"
               desc="信息架构 · 功能流程 · 原型与交互"
             />
-            <div className="grid gap-8 sm:gap-10">
+            <div className="grid gap-5 sm:gap-10">
               <SubBlock title="信息架构" accent={accent}>
                 <TextBlock text={project.designSolution.informationArchitecture} />
               </SubBlock>
@@ -285,7 +288,7 @@ export function WorkDetailContent({ project }: { project: Project }) {
               <SubBlock title="原型设计" accent={accent}>
                 <TextBlock text={project.designSolution.prototype} />
               </SubBlock>
-              <div className="grid gap-8 sm:grid-cols-2 sm:gap-10">
+              <div className="grid gap-5 sm:grid-cols-2 sm:gap-10">
                 <SubBlock title="交互规则" accent={accent}>
                   <TextBlock text={project.designSolution.interactionRules} />
                 </SubBlock>
@@ -310,9 +313,9 @@ export function WorkDetailContent({ project }: { project: Project }) {
       </FadeIn>
 
       {/* 成果 */}
-      <FadeIn delay={0.18}>
+      <FadeIn id="delivery" delay={0.18}>
         <section className="space-y-6">
-          <TextPanel className="space-y-8">
+          <TextPanel className="space-y-5 sm:space-y-8">
             <SectionHeader
               index="04"
               title="落地成果"
@@ -334,15 +337,15 @@ export function WorkDetailContent({ project }: { project: Project }) {
               </ol>
             </SubBlock>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
               {project.deliveryResults.dataPerformance.map((metric) => (
                 <div
                   key={metric.label}
-                  className="rounded-xl border border-black/[0.05] bg-[var(--bg-base)] px-5 py-6 text-center"
+                  className="rounded-xl border border-black/[0.05] bg-[var(--bg-base)] px-2 py-4 text-center sm:px-5 sm:py-6"
                 >
                   <p className="text-xs text-[var(--muted)]">{metric.label}</p>
                   <p
-                    className="mt-2 text-2xl font-semibold tracking-[-0.03em]"
+                    className="mt-2 text-xl sm:text-2xl font-semibold tracking-[-0.03em]"
                     style={{ color: accent }}
                   >
                     {metric.value}
@@ -363,11 +366,11 @@ export function WorkDetailContent({ project }: { project: Project }) {
       </FadeIn>
 
       {/* 复盘 */}
-      <FadeIn delay={0.2}>
+      <FadeIn id="retrospective" delay={0.2}>
         <section className="space-y-6">
-          <TextPanel className="space-y-8">
+          <TextPanel className="space-y-5 sm:space-y-8">
             <SectionHeader index="05" title="复盘总结" desc="亮点 · 不足 · 优化思路" />
-            <div className="grid gap-8 sm:gap-10">
+            <div className="grid gap-5 sm:gap-10">
               <SubBlock title="亮点" accent={accent}>
                 <BulletList items={project.retrospective.strengths} accent={accent} />
               </SubBlock>
@@ -389,10 +392,10 @@ export function WorkDetailContent({ project }: { project: Project }) {
       </FadeIn>
 
       {/* 设计思考 */}
-      <FadeIn delay={0.22}>
-        <TextPanel className="space-y-8">
+      <FadeIn id="insight" delay={0.22}>
+        <TextPanel className="space-y-5 sm:space-y-8">
           <SectionHeader index="Insight" title="设计思考" />
-          <div className="grid gap-8 sm:gap-10">
+          <div className="grid gap-5 sm:gap-10">
             <SubBlock title="产品洞察" accent={accent}>
               <TextBlock text={project.productInsight} />
             </SubBlock>

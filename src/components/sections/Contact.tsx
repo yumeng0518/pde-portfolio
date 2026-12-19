@@ -7,7 +7,7 @@ import { FadeIn } from "@/components/ui/motion";
 
 export function ContactSection() {
   return (
-    <section id="contact" className="relative scroll-mt-28 px-4 pt-20 sm:px-6 sm:pt-28">
+    <section id="contact" className="relative px-4 pt-10 sm:px-6 md:scroll-mt-28 md:pt-28">
       <div className="mx-auto max-w-3xl text-center">
         <FadeIn>
           <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--muted)]">
@@ -30,9 +30,16 @@ export function ContactSection() {
               href={`mailto:${siteConfig.email}`}
               className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-medium text-white shadow-[0_4px_16px_rgba(0,120,212,0.3)] transition-shadow hover:shadow-[0_6px_24px_rgba(0,120,212,0.4)]"
             >
-              发送消息
+              <span className="md:hidden">发送邮件</span>
+              <span className="hidden md:inline">发送消息</span>
             </motion.a>
-            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}>
+            <a
+              href={`tel:${siteConfig.phone}`}
+              className="rounded-full border border-black/[0.06] bg-white px-6 py-3 text-sm font-medium md:hidden"
+            >
+              拨打电话
+            </a>
+            <motion.div className="hidden md:block" whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}>
               <HashLink
                 href="#work"
                 className="inline-flex items-center gap-2 rounded-full border border-black/[0.06] bg-white px-6 py-3 text-sm font-medium transition-all hover:border-[var(--accent)]/30 hover:shadow-[0_4px_16px_rgba(0,120,212,0.1)]"

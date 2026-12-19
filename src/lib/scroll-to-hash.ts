@@ -1,10 +1,11 @@
 export function scrollToHash(hash: string, behavior: ScrollBehavior = "smooth") {
   if (!hash.startsWith("#")) return false;
 
-  const target = document.querySelector(hash);
+  const target = document.getElementById(hash.slice(1));
   if (!target) return false;
 
-  target.scrollIntoView({ behavior, block: "start" });
-  window.history.pushState(null, "", hash);
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  target.scrollIntoView({ behavior: reduceMotion ? "instant" : behavior, block: "start" });
+  if (window.location.hash !== hash) window.history.pushState(null, "", hash);
   return true;
 }
