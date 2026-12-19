@@ -1,36 +1,148 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-// Sample a folded surface on a square grid. Where the slopes turn
-// towards the viewer, more samples hit the same cell and the ink gets denser.
-function terrain(cols: number, rows: number) {
-  const ink = new Float32Array(cols * rows);
-  const { sin, cos, exp, PI } = Math;
-  for (let i = 0; i < cols; i++) {
-    const x = i / cols;
-    for (let j = 0; j < 400; j++) {
-      const z = j / 400;
-      const crest = exp(-(((x - .64 + .26 * cos(5*z + .6)) / .235) ** 2));
-      const y = .53 + z * .30 + .14 * sin(7*x + 4*z) + .08*cos(14*x - 2*z)
-        - .43 * crest * (.5 + .5 * sin(z * PI));
-      const level = y * rows;
-      const k = Math.floor(level);
-      if (k < 0 || k >= rows - 1) continue;
-      const amount = (.055 + .042 * sin(42*z + 3*x)) * rows/64;
-      ink[k*cols+i] += (1-level+k) * amount;
-      ink[(k+1)*cols+i] += (level-k) * amount;
-    }
-  }
-  return ink;
-}
-
+const patterns = ["光环", "字标", "矩阵"];
+const blues = ["#09104e", "#1120a2", "#1638e5", "#195cff", "#4487ff", "#79bfff", "#7ce8ff", "#c9f5ff", "#fafeff"];
 type Pixel = {
   x: number; y: number; size: number; color: string; alpha: number;
   phase: number; speed: number; amplitude: number;
 };
 
+// Sample the front surface of an inclined torus on a square raster.
+// The depth test keeps the highlight on the visible side of the ring.
+function ring(columns: number, rows: number) {
+  const depth = new Float32Array(columns*rows).fill(-2);
+  const shades = new Float32Array(columns*rows).fill(-1);
+  const {sin,cos,PI} = Math;
+  const unit = Math.min(columns/3.0, rows/2.39);
+  for (let i=0; i<columns*5; i++) {
+    const u = 2*PI*i/(columns*5);
+    const a = cos(u), b = sin(u);
+    for (let j=0; j<rows*3; j++) {
+      const v = 2*PI*j/(rows*3);
+      const c = cos(v), s = sin(v);
+      const r = 1 + .405*c;
+      const X = a*r, Y = .53*b*r - .848*.405*s;
+      const z = .848*b*r + .53*.405*s;
+      const x = Math.floor(columns/2 + (.90*X+.436*Y)*unit);
+      const y = Math.floor(rows/2 + (.90*Y-.436*X)*unit);
+      const k = x + columns*y;
+      if (depth[k]>=z) continue;
+      depth[k] = z;
+      const nx = .90*a*c + .436*(.53*b*c - .848*s);
+      const ny = .90*(.53*b*c - .848*s) - .436*a*c;
+      const nz = .848*b*c + .53*s;
+      const light = -.38*nx - .85*ny + .28*nz;
+      const shine = Math.exp(-(((light-.85)/.115)**2));
+      const rim = (1-Math.abs(nz))**3;
+      shades[k] = Math.max(0, .32 + .32*light + .37*shine + .61*rim + .12*sin(8*v+3*u));
+    }
+  }
+  return shades;
+}
+
+const initials = [
+  "11111111100001111111111000",
+  "11111111111001111111111100",
+  "11111111111101111111111110",
+  "11110000111101111000011110",
+  "11110000111101111000011110",
+  "11110000111101111000011110",
+  "11110000111101111111111100",
+  "11110000111101111111111000",
+  "11110000111101111111110000",
+  "11110000111101111001111000",
+  "11110000111101111000111100",
+  "11111111111101111000011110",
+  "11111111111001111000001111",
+  "11111111100001111000000111",
+];
+
+// The frame describes the art only, leaving the typography and links untouched.
+function compose(mode:number, area:DOMRect, bounds:DOMRect, scale:number) {
+  const pixels: Pixel[] = [];
+  const mobile = area.width >= bounds.width-1;
+  const cx = area.left - bounds.left + area.width * (mobile ? .5 : .54);
+  const cy = area.top - bounds.top + area.height/2;
+  const w = Math.min(area.width*(mobile ? 1 : .84), area.height*2.15);
+  const h = area.height;
+  let seed = 791;
+  function random() {
+    seed = (Math.imul(seed,1664525)+1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  function add(x:number, y:number, edge:number, color:string, alpha=1) {
+    const size = Math.max(1,Math.round(edge*scale));
+    pixels.push({ x:x-size/(2*scale), y:y-size/(2*scale), size, color, alpha,
+      phase:random()*Math.PI*2, speed:.0028+random()*.004,
+      amplitude:Math.min(1.45, edge*.18)*(.4+random()*.6) });
+  }
+  const blue = (v:number) => blues[Math.max(0,Math.min(8,Math.round(v*8)))];
+  if (mode === 0) {
+    const step = Math.max(3,Math.round(h/74));
+    const cols = Math.ceil(w/step), rows = Math.ceil(h/step);
+    const shades = ring(cols,rows);
+    shades.forEach((v,index)=>{
+      const x = (index%cols+.5-cols/2)*step;
+      const y = (Math.floor(index/cols)+.5-rows/2)*step;
+      if (v < 0) return;
+      const drift = Math.pow(random(),10);
+      const color = blue(v + (random()-.5)*.19);
+      if (drift < .55) add(cx+x,cy+y,step*(.86+random()*.17),color);
+      if (drift > .38) {
+        add(cx+x-w*.17*drift,cy+y+h*(random()-.5)*.34,step*(.6+random()*.85),color,.3+random()*.6);
+      }
+    });
+  } else if (mode === 1) {
+    const step = Math.min(w/35,h/19)/2;
+    const cols = initials[0].length*2;
+    for(let j=0;j<initials.length*2;j++) {
+      const y = cy+(j+.5-initials.length)*step;
+      const shift = j===8 ? 2 : j===19 ? -2 : 0;
+      for(let i=0;i<cols;i++) {
+        if (initials[Math.floor(j/2)][Math.floor(i/2)]!=="1") continue;
+        const x = cx+(i+.5-cols/2+shift)*step;
+        const color = blue(.06+.44*(i/cols)+.09*Math.cos(j/4)+.11*random());
+        const trail = random()**5;
+        if(trail<.73) add(x,y,step*.92,color);
+        if(trail>.52) add(x-step*Math.round(trail*9),y,step*.8,color,.18+random()*.45);
+      }
+    }
+  } else {
+    const step = Math.min(w/28,h/14);
+    for (let i=-15; i<=15; i++) {
+      for (let j=-7; j<=7; j++) {
+        const u=i/14, v=j/7;
+        const stripe = (u+.62*v);
+        const density = Math.exp(-stripe*stripe*3.2 - .6*(u*u+v*v));
+        const level = .15 + density*.85;
+        if(random()>level) continue;
+        const color = stripe<-.18 ? "#6871ff" : stripe>.24 ? "#009eea" : blue(.05+random()*.42);
+        const x = cx+step*i, y = cy+step*j;
+        const n = random()>.76 ? 2 : 1;
+        for(let a=0;a<n;a++) for(let b=0;b<n;b++) {
+          const edge = step/n;
+          add(x+(a-(n-1)/2)*edge, y+(b-(n-1)/2)*edge,
+            edge*(.52+random()*.42),color,level*(.3+.7*random()));
+        }
+      }
+    }
+  }
+  // Sparse, pale pixels echo the composition at the edges.
+  const step = mobile ? 11 : 17;
+  for(let x=step/2; x<bounds.width; x+=step) {
+    for(let y=step/2; y<bounds.height; y+=step) {
+      const d = Math.hypot((x-cx)/w,(y-cy)/h);
+      if (d < .34 || random() > .085) continue;
+      add(x,y,step*(.2+.43*random()),"#4175ff",(.05+random()*.29)*Math.max(.18,1.7-2*d));
+    }
+  }
+  return pixels;
+}
+
 export function Reef() {
+  const [mode,setMode] = useState(0);
   const canvas = useRef<HTMLCanvasElement>(null);
   const zone = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -85,40 +197,7 @@ export function Reef() {
       scale = Math.min(window.devicePixelRatio, 2);
       el.width = Math.round(bounds.width * scale);
       el.height = Math.round(bounds.height * scale);
-      const step = Math.max(8,Math.round(area.width / 68));
-      const cols = Math.ceil(area.width / step);
-      const rows = Math.ceil(area.height / step);
-      const values = terrain(cols, rows);
-      const mobile = area.width >= bounds.width - 1;
-      let seed = 701;
-      function random() {
-        seed = (Math.imul(seed,1664525)+1013904223) >>> 0;
-        return seed / 4294967296;
-      }
-      pixels = [];
-      // The same grid extends behind the copy in a much paler tint.
-      const left = area.left - bounds.left;
-      const top = area.top - bounds.top;
-      for (let j = Math.floor(-top/step); j < rows + Math.ceil((bounds.height-area.height-top)/step); j++) {
-        for (let i = Math.floor(-left/step); i < cols; i++) {
-          const x = left + i*step;
-          const y = top + j*step;
-          const value = i >= 0 && j >= 0 && j < rows ? values[j*cols+i] : 0;
-          const fade = mobile ? Math.min(1, (j+1)/3, (rows-j)/3) : Math.min(1,(i+1)/(cols*.32));
-          const v = Math.min(1, Math.pow(value,.72) * (.68+random()*.61)) * Math.max(0,fade);
-          const mist = v < .04;
-          if (mist && random() > .19) continue;
-          const size = Math.round(step * scale * (mist ? .32 + random()*.62 : .45 + .45*v));
-          const color = mist ? "#638cff" : v < .35 ? "#528cff" : v > .92 ? "#1239df" : "#175bff";
-          const alpha = mist ? .035 + random()*.09 : .21 + v*.79;
-          const inset = (step - size/scale)/2;
-          pixels.push({
-            x:x+inset, y:y+inset, size, color, alpha,
-            phase:random()*Math.PI*2, speed:.003+random()*.005,
-            amplitude:Math.min(1.6,step*.16)*(.35+random()*.65)
-          });
-        }
-      }
+      pixels = compose(mode,area,bounds,scale);
       refresh();
     }
 
@@ -152,11 +231,20 @@ export function Reef() {
       el.removeEventListener("pointermove", ripple);
       el.removeEventListener("pointerdown", ripple);
     };
-  }, []);
+  }, [mode]);
   return (
     <>
       <canvas className="reef" ref={canvas} aria-hidden="true"/>
-      <span className="reef-zone" ref={zone} aria-hidden="true"/>
+      <div className="reef-zone">
+        <span className="art-bounds" ref={zone} aria-hidden="true"/>
+        <div className="pattern-switch" role="group" aria-label="切换背景">
+          {patterns.map((label,i)=>(
+            <button key={label} type="button" aria-pressed={mode===i} onClick={()=>setMode(i)}>
+              <span>0{i+1}</span>{label}
+            </button>
+          ))}
+        </div>
+      </div>
     </>
   );
 }
