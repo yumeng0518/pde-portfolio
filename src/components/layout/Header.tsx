@@ -9,10 +9,10 @@ export function Header({ detail = false }: { detail?: boolean }) {
         {detail ? (
           <HashLink href="/#work" className="back">← 作品列表</HashLink>
         ) : (
-          <Link href="/" aria-label="Darkreef 首页" className="brand">
-            <svg aria-hidden="true" width="44" height="32" viewBox="0 0 42 32" fill="currentColor">
-              <path fillRule="evenodd" d="M0 2H14V5H18V9H21V23H18V27H14V30H0V22H5V17H0V12H7V8H0ZM9 9V23H13V20H15V12H13V9Z"/>
-              <path d="M19 2H33V5H37V8H40V15H37V18H33V21H36V24H39V27H42V30H32V27H29V24H26V21H23V15H31V12H33V9H23V6H19Z"/>
+          <Link href="/" aria-label="张鹏飞作品集首页" className="brand">
+            <svg aria-hidden="true" width="32" height="32" viewBox="0 0 34 34" fill="currentColor">
+              <path d="M14 0h6v7h-6zM7 7h6v6H7zM21 7h6v6h-6zM0 14h7v6H0zM14 14h6v6h-6zM27 14h7v6h-7zM7 21h6v6H7zM21 21h6v6h-6zM14 27h6v7h-6z"/>
+              <path d="M27 0h7v7h-7z" fill="#64b6ff"/>
             </svg>
           </Link>
         )}

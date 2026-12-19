@@ -32,7 +32,7 @@ export default function Home() {
             <h2>关于我 <span>PROFILE</span></h2>
             <Link className="text-link" href="/resume">查看简历 ↗</Link>
           </div>
-          <p className="profile-note">我叫张鹏飞，也用 Darkreef 这个名字。做三维打样时，我会想，严丝合缝的内托，手指伸得进去吗？做 AI 工具时，我会问，生成的素材，供应商能送审吗？我喜欢找出这些藏在使用过程里的「暗礁」。</p>
+          <p className="profile-note">做三维打样时，我会想，严丝合缝的内托，手指伸得进去吗？做 AI 工具时，我会问，生成的素材，供应商能送审吗？我习惯从这些容易被忽略的细节入手，验证一个设计能否用得顺手。</p>
           <div className="history">
             {career.map(([date, title, text]) => (
               <div key={date}><small>{date}</small><h3>{title}</h3><p>{text}</p></div>

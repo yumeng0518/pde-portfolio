@@ -37,7 +37,7 @@ export function Lab() {
 
   return (
     <section id="lab" className="wrap block-section">
-      <div className="section-heading"><h2>实验室 <span>REEF LAB</span></h2><small>交互原型</small></div>
+      <div className="section-heading"><h2>实验室 <span>DESIGN LAB</span></h2><small>交互原型</small></div>
       <div className="lab-shell">
         <div className="lab-intro">
           <h3>三维定制实验</h3>
