@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" fill="none"><defs>
+<radialGradient id="earth" cx="28%" cy="25%" r="77%"><stop stop-color="#f5ffff"/><stop offset=".36" stop-color="#bdfafa"/><stop offset=".69" stop-color="#48dbde"/><stop offset=".89" stop-color="#1299c8"/><stop offset=".974" stop-color="#3ad6e8"/><stop offset="1" stop-color="#e1fffe"/></radialGradient>
+<linearGradient id="shine" x1=".1" x2=".9" y1="0" y2="1"><stop stop-color="#0090c5"/><stop offset=".53" stop-color="#ffffff"/><stop offset="1" stop-color="#cdffff"/></linearGradient>
+<radialGradient id="bead" cx=".25" cy=".25" r=".75"><stop stop-color="#fff"/><stop offset=".42" stop-color="#7df3ed"/><stop offset=".9" stop-color="#059dc8"/><stop offset="1" stop-color="#56d9e5"/></radialGradient>
+<pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".9" fill="#ffffff"/></pattern>
+<filter id="soft"><feGaussianBlur stdDeviation="10"/></filter>
+</defs>
+<g transform="translate(546 214) rotate(-29)">
+<ellipse rx="295" ry="88" stroke="#fff" stroke-width="1.8"/>
+<ellipse rx="267" ry="65" stroke="#3dc9d5" stroke-opacity=".7" stroke-dasharray="4 6"/>
+<circle r="190" stroke="#fff" opacity=".9"/>
+<circle r="169" fill="url(#earth)" stroke="white" stroke-width="2"/>
+<circle r="168" fill="url(#dots)" opacity=".6"/>
+<g stroke="url(#shine)" stroke-width=".9" opacity=".8" transform="rotate(50)">
+<ellipse rx="0" ry="168"/><ellipse rx="23.9" ry="168"/><ellipse rx="47.3" ry="168"/><ellipse rx="69.8" ry="168"/><ellipse rx="90.8" ry="168"/><ellipse rx="110" ry="168"/><ellipse rx="127" ry="168"/><ellipse rx="141.3" ry="168"/><ellipse rx="152.8" ry="168"/><ellipse rx="161.2" ry="168"/><ellipse rx="166.3" ry="168"/><ellipse rx="168" ry="168"/>
+<ellipse cx="0" cy="166" rx="0" ry="0"/><ellipse cx="0" cy="164" rx="26.3" ry="3.4"/><ellipse cx="0" cy="157.9" rx="51.9" ry="6.7"/><ellipse cx="0" cy="147.9" rx="76.3" ry="9.9"/><ellipse cx="0" cy="134.3" rx="98.7" ry="12.8"/><ellipse cx="0" cy="117.4" rx="118.8" ry="15.4"/><ellipse cx="0" cy="97.6" rx="135.9" ry="17.7"/><ellipse cx="0" cy="75.4" rx="149.7" ry="19.5"/><ellipse cx="0" cy="51.3" rx="159.8" ry="20.8"/><ellipse cx="0" cy="26" rx="165.9" ry="21.6"/><ellipse cx="0" cy="0" rx="168" ry="21.8"/><ellipse cx="0" cy="-26" rx="165.9" ry="21.6"/><ellipse cx="0" cy="-51.3" rx="159.8" ry="20.8"/><ellipse cx="0" cy="-75.4" rx="149.7" ry="19.5"/><ellipse cx="0" cy="-97.6" rx="135.9" ry="17.7"/><ellipse cx="0" cy="-117.4" rx="118.8" ry="15.4"/><ellipse cx="0" cy="-134.3" rx="98.7" ry="12.8"/><ellipse cx="0" cy="-147.9" rx="76.3" ry="9.9"/><ellipse cx="0" cy="-157.9" rx="51.9" ry="6.7"/><ellipse cx="0" cy="-164" rx="26.3" ry="3.4"/><ellipse cx="0" cy="-166" rx="0" ry="0"/>
+</g>
+<ellipse rx="135" ry="14" cy="-66" transform="rotate(-27)" fill="white" opacity=".4" filter="url(#soft)"/>
+<path d="M-295 0a295 88 0 0 0 590 0" stroke="white" stroke-width="3"/>
+<path d="M-267 0a267 65 0 0 0 534 0" stroke="white" stroke-width="1.4" />
+<circle cx="-207" cy="63" r="13" fill="url(#bead)" stroke="#fff" stroke-width="1.4"/>
+<circle cx="-235" cy="-53" r="7" fill="url(#bead)"/>
+<circle cx="95" cy="83" r="8" fill="white"/>
+</g></svg>
